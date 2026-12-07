@@ -1,0 +1,42 @@
+name: Student publish
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Student read']
+    types: [completed]
+  schedule:
+    - cron: '7 16 * * *' # midnight recovery, Asia/Shanghai
+permissions: {}
+concurrency:
+  group: student-ticktick-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: >-
+      github.event.repository.private == true && vars.PLANNER_SYNC_ENABLED == 'true' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == github.event.repository.default_branch))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # save only a rejected-create nonce if TickTick also rate-limits intent cleanup
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+      - name: Publish verified school sources
+        run: node bridge/run.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JUPITER_CONFIG: ${{ secrets.JUPITER_CONFIG }}
+          JUPITER_EXPECTED_NAME: ${{ secrets.JUPITER_EXPECTED_NAME }}
+          JUPITER_USERNAME: ${{ secrets.JUPITER_USERNAME }}
+          JUPITER_STATE_KEY: ${{ secrets.JUPITER_STATE_KEY }}
+          TICKTICK_TOKEN: ${{ secrets.TICKTICK_TOKEN }}
+          STUDENT_PROFILE: ${{ secrets.STUDENT_PROFILE }}

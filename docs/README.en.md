@@ -36,7 +36,7 @@ For an online export, omit `--encrypted-file` and supply a GitHub token with rea
 
 **Calendar.** The reader attempts a bounded range around today. Check actual month coverage in the snapshot. Notices with a verified date can share a daily summary. A calendar date alone supplies neither a submission deadline nor a time of day. A missing record is retained as history. Assignment dates and displayed grades keep their source evidence.
 
-**Optional local TickTick preview.** Use `npm run ticktick:preview -- --input .private/export.json --output .private/proposal.json --project-id your-own-project-id` to inspect a proposal locally. The public edition does not publish tasks to TickTick or run an AI planner.
+**Optional local TickTick preview.** Use `npm run ticktick:preview -- --input .private/export.json --output .private/proposal.json --project-id your-own-project-id` to inspect a proposal locally. The optional [personal cloud planner](CLASSMATES.zh-CN.md) adds a private source publisher, verified TickTick writes, hourly AI scheduling and progress feedback. The local preview remains offline.
 
 ## Development and support
 

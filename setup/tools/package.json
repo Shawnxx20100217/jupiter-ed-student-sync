@@ -1,0 +1,6 @@
+{
+  "name": "student-planner-deployment-tools",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": { "wrangler": "4.165.0" }
+}
