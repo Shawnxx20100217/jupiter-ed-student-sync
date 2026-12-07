@@ -1,10 +1,14 @@
-# Jupiter Ed Student Sync
+# Jupiter Ed Student Sync · 云端学习规划
 
-[中文安装指南](docs/INSTALL.zh-CN.md) · [English guide](docs/README.en.md) · [支持范围](docs/SUPPORT.zh-CN.md)
+[**同学安装完整版 →**](docs/CLASSMATES.zh-CN.md) · [只安装学校采集](docs/INSTALL.zh-CN.md) · [English guide](docs/README.en.md) · [支持范围](docs/SUPPORT.zh-CN.md)
 
-把自己的 Jupiter 课程、作业和校历保存在自己的 GitHub 私有仓库。每次读取后，你可以看到新增了哪些记录、哪项作业改了日期，或某一天学校发布了什么公告。GitHub 运行页面显示统计，课程与公告明细保存在加密快照中。
+把学校作业提前分天排进自己的滴答清单。每名学生从模板创建私有副本，连接自己的 Jupiter、TickTick 和 Cloudflare，填入自己的学习时间。以后在个人反馈聊天里说“我做了一半”或“周五没空”，后台会在后续排程中处理。学校采集也可以独立使用。
+
+采集器把自己的 Jupiter 课程、作业和校历保存在自己的 GitHub 私有仓库。每次读取后，你可以看到新增了哪些记录、哪项作业改了日期，或某一天学校发布了什么公告。GitHub 运行页面显示统计，课程与公告明细保存在加密快照中。
 
 ![离线演示中的虚构美术作业 Sketchbook study，来源日期从 2030 年 10 月 15 日改到 16 日。](docs/assets/field-notes.svg)
+
+**发给同学**：分享本仓库的[完整版安装指南](docs/CLASSMATES.zh-CN.md)。每位同学从公开模板建立自己的私有副本；学校登录、滴答授权、课表及反馈都在各自账户中配置。新的私有副本要经过本人授权才会开始工作。
 
 ## 先看作业改期和校历公告
 
@@ -37,7 +41,7 @@ npm run demo
 | --- | --- | --- |
 | 课程与作业 | 课程、作业名称、原始成绩、分类、日期文本和跨次变化 | 已评分和已完成是两件事。缺少年份或时间时保留未知。 |
 | 学校 Calendar（可选） | 已核验月份中的日历记录、与作业的关联，以及按日期整理的公告原文 | 某天有公告只证明这一天出现了这条信息。钟点、节次及作业截止时间都需要单独的来源证据。 |
-| 本地导出 | 在自己的设备解密为 JSON，可另行生成 TickTick 预览文件 | 当前公开版提供只读采集与加密存档。TickTick 自动写入和 AI 学习规划不在本版范围内。 |
+| 本地导出 | 在自己的设备解密为 JSON，可另行生成 TickTick 预览文件 | 本地预览不会写入滴答。启用[完整版](docs/CLASSMATES.zh-CN.md)后，私有仓库发布学校来源，个人云端规划器写入学习安排。 |
 
 定时读取由 GitHub 执行，电脑可以关机。窗口使用你配置的时区，实际采集时间以运行结果为准。需要额外调度保障时，可选配 [Cloudflare](optional/cloudflare/README.md)。
 

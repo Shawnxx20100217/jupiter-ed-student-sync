@@ -91,7 +91,7 @@ GitHub 每小时检查一次，由 `JUPITER_CONFIG` 中的时区、工作日和�
 
 需要求助时，可以提供错误代码和失败步骤名称。请勿在公开 Issue 中附上姓名、账号、配置、成绩、课程截图或完整日志。
 
-第一版支持读取和加密保存。对 TickTick 的支持限于本地 JSON 预览，AI 规划、作业提交、Done 回写和成绩修改均不在功能范围内。[功能边界](SUPPORT.zh-CN.md) · [可选的 Cloudflare 调度](../optional/cloudflare/README.md)
+以上完成学校采集和加密保存。要在滴答里看到每天的学习任务，继续[安装完整版的第 2 步](CLASSMATES.zh-CN.md#2-启用个人云端规划器)。学校提交、Done 和成绩由学校系统管理。[功能边界](SUPPORT.zh-CN.md) · [可选的 Cloudflare 调度](../optional/cloudflare/README.md)
 
 ## 已经用过旧版模板？
 

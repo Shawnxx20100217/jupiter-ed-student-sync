@@ -31,6 +31,18 @@ test('all workflow actions are immutable pins and sharing audit rejects unsafe p
     assert.deepEqual(inspect(Buffer.from(workflow),`.github/workflows/${name}`),[]);
     for(const match of workflow.matchAll(/uses:\s*([^\s#]+)/g))assert.match(match[1],/^[\w-]+\/[\w-]+@[a-f0-9]{40}$/);
     assert.match(workflow,/persist-credentials: false/);
-    assert.match(workflow,/npm ci --ignore-scripts/);
+    if (name==='student-deploy.yml') {
+      assert.match(workflow,/npm ci --ignore-scripts/);
+      const tools = JSON.parse(fs.readFileSync(path.join(root,'setup/tools/package-lock.json'),'utf8'));
+      assert.match(tools.packages['node_modules/wrangler'].version,/^\d+\.\d+\.\d+$/);
+      assert.match(workflow,/github\.event\.repository\.private/);
+      assert.match(workflow,/inputs\.workers_free && inputs\.actions_hard_cap/);
+      assert.doesNotMatch(workflow,/\n  (?:schedule|push|pull_request):/);
+    } else if (name==='student-publish.yml') {
+      assert.match(workflow,/repository\.private/);
+      assert.match(workflow,/PLANNER_SYNC_ENABLED/);
+    } else {
+      assert.match(workflow,/npm ci --ignore-scripts/);
+    }
   }
 });

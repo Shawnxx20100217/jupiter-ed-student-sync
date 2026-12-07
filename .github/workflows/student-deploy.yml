@@ -1,0 +1,57 @@
+name: Deploy student planner
+on:
+  workflow_dispatch:
+    inputs:
+      workers_free:
+        description: "I checked Workers Free for this Cloudflare account"
+        type: boolean
+        required: true
+        default: false
+      actions_hard_cap:
+        description: "Actions overage is blocked or there is no payment method"
+        type: boolean
+        required: true
+        default: false
+permissions: {}
+concurrency:
+  group: deploy-student-planner
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: >-
+      github.event.repository.private &&
+      github.ref_name == github.event.repository.default_branch &&
+      inputs.workers_free && inputs.actions_hard_cap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.3'
+      - name: Validate installation contracts
+        run: node --test setup/*.test.mjs
+      - name: Prepare Wrangler in the ephemeral runner
+        run: |
+          mkdir -p "$RUNNER_TEMP/student-tools"
+          cp setup/tools/package*.json "$RUNNER_TEMP/student-tools/"
+          npm ci --ignore-scripts --prefix "$RUNNER_TEMP/student-tools" --no-audit --no-fund
+      - name: Bundle the Worker without credentials
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: '"$RUNNER_TEMP/student-tools/node_modules/.bin/wrangler" deploy --dry-run --config planner/wrangler.jsonc --outdir "$RUNNER_TEMP/student-dry-run"'
+      - name: Install own private instance
+        env:
+          STUDENT_PRIVATE: ${{ github.event.repository.private }}
+          STUDENT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          WORKERS_FREE_CONFIRMED: ${{ inputs.workers_free }}
+          ACTIONS_HARD_CAP_CONFIRMED: ${{ inputs.actions_hard_cap }}
+          STUDENT_PROFILE: ${{ secrets.STUDENT_PROFILE }}
+          TICKTICK_TOKEN: ${{ secrets.TICKTICK_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node setup/deploy.mjs
