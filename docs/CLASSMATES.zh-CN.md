@@ -1,30 +1,65 @@
-# 同学安装指南｜让学校作业提前出现在自己的滴答里
+# 同学安装指南｜把 Jupiter 作业分天排进 TickTick
 
-安装一次。之后学校发布新作业，程序在云端读取自己的 Jupiter，用自己的课表和时间预算安排学习。每天打开 TickTick 的学校执行清单，看今天该做哪一段。遇到进度或时间变化，可以直接和自己的 ChatGPT 说。电脑合盖后，采集和排程仍由云端执行。
+周五交的作文，可以周三写初稿，周四再修改。装好后，打开 TickTick 的 **「学习安排」** 看今天做哪一段，到 **「学校作业来源」** 查老师布置了什么。截止时间以 Jupiter 为准，作业仍需自己提交。
+
+[先看虚构作业演示](../README.md#先看作业改期和校历公告) · [只读取学校记录](INSTALL.zh-CN.md) · [装好后没看到任务](#没看到学习安排怎么办)
+
+## 开始前
+
+- 准备自己的 Jupiter 学生账号、GitHub、[TickTick 国际版](https://ticktick.com/) 和 Cloudflare Workers Free。只有用聊天反馈进度时才需要 ChatGPT。
+- 首次配置建议用电脑和 Node.js 24。使用 TickTick 授权助手还需要 GitHub CLI。装好后，云端会按设定的时段读取作业，电脑可以关机。
+- 先确认学校允许自动读取，并了解[学业数据会存在哪里](#数据在哪里)。不同学校的页面可能有差异，独立学生账号的首次真实部署[仍待验证](SUPPORT.zh-CN.md#首次部署和运行的实际边界)。
 
 ## 1. 创建自己的私有副本，连接学校
 
-在本仓库首页选 **Use this template → Create a new repository → Private**。用自己的 GitHub、学校账号、加密密钥和 TickTick。已经从旧版模板创建私有副本的同学，需要把新版程序文件更新进自己的默认分支；只更新程序目录，保留已有的 `sync-state`、密钥和采集配置。创建模板副本不会自动跟随后续版本。
+已有副本请先看[旧版更新说明](INSTALL.zh-CN.md#已经用过旧版模板)。模板更新不会自动同步。保留自己的配置、密钥和 `sync-state` 分支，已初始化的副本继续选 `read`。
 
-按[学校账号安装指南](INSTALL.zh-CN.md)完成首次 `Student read`。看到 **Snapshot verified** 后，对照自己的课程，再开启 `SYNC_ENABLED`。如果学校提供校历，也开启 `CALENDAR_READ_ENABLED`。课程或校历暂时没有记录时，仍由自己的课表和时间预算决定每天可用的时间。
+1. 打开[模板首页](https://github.com/Shawnxx20100217/jupiter-ed-student-sync)，选 **Use this template → Create a new repository**。选自己的账号和 **Private**，不勾选 **Include all branches**。确认新仓库名旁有 **Private** 后，接下来的操作都在这个副本里做。
+2. 按[学校账号安装指南](INSTALL.zh-CN.md#2-填入-5-个-secrets)填写 5 个 **Secrets**，另行备份加密密钥。首次运行 **Actions → Student read → Run workflow** 时选 `initialize`，勾选确认框，保留 `manual`。
+3. 在 **Summary** 找到 **Snapshot verified**，核对课程数和作业记录数。按[本地查看步骤](INSTALL.zh-CN.md#4-查看自己的作业明细)抽查一项作业，对照 Jupiter 确认课程、标题和日期。
+4. 打开 **Settings → Secrets and variables → Actions → Variables → New repository variable**，把 `SYNC_ENABLED` 设为 `true`，开启定时读取。学校有 Calendar 页面时，可另加 `CALENDAR_READ_ENABLED`，值为 `true`。
 
 ## 2. 启用个人云端规划器
 
-准备自己的 TickTick、Cloudflare Workers Free 和 GitHub 私有仓库。按[规划器授权和部署步骤](../setup/README.zh-CN.md)配置一次。安装时选择每天可用于学习的分钟数、课表、时区，以及是否需要 SAT 或 TOEFL。学校作业单独运行也可以。使用免费方案前在自己的账户核对用量上限和超额拦截；额度耗尽可能推迟处理。规划器使用本人 Cloudflare 账户的 Workers AI，给 ChatGPT 对话授权的是本人 TickTick 账号。
+跟着[授权和部署指南](../setup/README.zh-CN.md)完成前 3 步，再回来发布学校作业。
 
-部署成功后，在私有仓库的 **Settings → Secrets and variables → Actions → Variables** 新增 `PLANNER_SYNC_ENABLED`，值为 `true`。第一次可以在 **Actions → Student publish → Run workflow** 发布已经核实的学校快照。后续由定时流程接手。云端规划器在每小时的第 17 分钟触发，首次学校来源发布完成后，再看下一轮规划结果。清单名带有本次安装的标记，便于区分。
+- 在 TickTick 新建一个空白的私人任务清单，建议取名「学习规划反馈」。用同一个账号授权。
+- `STUDENT_PROFILE` 和 `JUPITER_CONFIG` 里的 `timezone` 要完全一致。每天可用的分钟数从**周日**填到周六。只想安排学校作业时，保持 SAT 和 TOEFL 关闭。
+- 核对 Workers Free 和 GitHub Actions 超额支出限制后，从默认分支运行 **Deploy student planner**。免费额度用完时，处理可能延迟。
 
-## 3. 在滴答看安排，用聊天反馈
+确认 **Install own private instance** 成功。TickTick 应出现后缀相同的「学习安排」「学校作业来源」和「学校校历」。保留反馈清单里的「学习规划器设置（请保留）」。
 
-- **查学校布置了什么**，看来源清单。这里会保存已经评分的历史记录。来源清单中的一条记录本身不代表今天要做。
-- **看每天做什么**，打开部署时创建或确认的学校执行清单，或者看 TickTick 的“今天”和“最近 7 天”。老师周五收的长作业，可以在周三、周四各做一部分，老师的原始截止日期保存在来源信息里。
-- **昨天没做完**，规划器可以把自己创建、仍待办的学习任务顺延到今天，保留学校原截止日期。已经评分、本人已完成或本人手动改过日期的项目会受保护。
-- **告诉规划器发生了什么变化**，把[一次性反馈说明](FEEDBACK.zh-CN.md)发给自己的 ChatGPT。日常用“作文写了一半，周五没空”这类平常的话就可以，下一轮云端排程处理。
+## 3. 发布学校作业
 
-## 怎样知道装好了
+1. 回到第 1 步的 **Variables**，新增 `PLANNER_SYNC_ENABLED`，值为 `true`。密码、密钥和令牌只放在 **Secrets**。
+2. 在 **Actions → Student publish → Run workflow** 发布已核对的快照。打开本次运行的 **publish → Publish verified school sources**，看最后一行输出。
+3. 看到 **`"ready":true`** 后，在「学校作业来源」找一项熟悉的作业。这里也有已评分的历史记录。请勿勾选或删除来源记录和「学习规划同步状态」，平时在「学习安排」勾选完成。
 
-先在你的私有仓库看学校读取和来源发布运行记录，再看自己的 Cloudflare 定时运行。最后打开滴答，核对一项真实、尚未完成、有可靠截止日期、需要自己安排的作业。课程和标题应该能对上，分配的日期应该留出完成作业的时间。只看到已经同步的几百条来源或一张部署成功的回执，还需要查看执行清单。假如所有来源均已评分、仅限课堂、缺少可靠截止证据，或者这几天都没有容量，应查看云端记录中本轮的处理结果。能明确课外要求的作业，可用上面的聊天入口确认。
+以后默认分支的 **Student read** 成功后会触发发布。云端规划器[每小时检查一次](../planner/wrangler.jsonc)。以北京时间为例，检查时间是每小时的第 17 分钟。18:25 发布完，下次计划检查是 19:17。任务多时可能分几轮处理。
+
+## 4. 核对第一份学习安排
+
+规划器会检查**今天和接下来 7 天内到期**的作业。挑一项还没做完、需要课后完成的作业，等发布后的下一轮排程结束，在「学习安排」里找对应的标题，例如「英语作文 · 第1段（初排 30 分钟）」。任务日期是建议你做这一段的日子，原截止日期保留在来源记录里。
+
+昨天没做完的任务，规划器可以顺延到今天。它只顺延自己创建且仍待办的任务，会跳过已评分、已完成或你手动改过日期的项目。
+
+**想用聊天反馈进度？** 在 ChatGPT 连接同一个 TickTick 账号，按[反馈说明](FEEDBACK.zh-CN.md)填好清单名和时区，再发到常用对话。比如说“英语作文整篇写了一半，这周五全天没空”。“已收到”表示反馈已保存。等云端处理后，到「学习安排」看新日期。标题里的“初排”会保留，最新预计用时看任务备注中的 `minutes`。
+
+## 没看到学习安排怎么办
+
+先查 GitHub 的读取和发布记录。发布完成后，到 Cloudflare 的 **Workers & Pages** 选择部署日志里的 `student-planner-仓库编号`，在 [Observability](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#view-logs-from-the-dashboard) 查看最近一轮日志。
+
+| 看到的提示 | 下一步 |
+| --- | --- |
+| 读取显示 **Read skipped** | 本轮没有新快照。查看[跳过原因](INSTALL.zh-CN.md#遇到卡点)，等待下一个允许读取的时段。 |
+| 发布显示 **Skipped** | 确认使用私有副本，且 `PLANNER_SYNC_ENABLED` 放在 **Variables** 中，值为 `true`。 |
+| 发布显示 `"ready":false`，或规划器提示 `planner_input_catalog_not_ready` | 规划器还没拿到完整记录。即使发布显示绿色，也要核对 `ready`。等待下一次自动发布，或等本轮结束后再运行 **Student publish**。 |
+| `school_snapshot_missing_or_stale` 或 `planner_input_catalog_stale` | 检查上次成功读取的时间。快照超过 24 小时后，要先成功读取，再发布。 |
+| `no_eligible_changes` | 本轮没有可新建或调整的任务。检查截止日期是否可靠且在规划范围内，以及作业是否已评分或仅限课堂。老师明确要求课后做、系统难以判断时，可按[反馈说明](FEEDBACK.zh-CN.md)确认具体作业。 |
+| `needs_evidence` | 核对作业要求和截止日期，再检查截止前几天还有多少可用分钟。 |
 
 ## 数据在哪里
 
-自己的 GitHub 私有仓库保存加密的学校快照；自己的滴答保存来源、反馈和学习任务；自己的 Cloudflare 后台在规划时处理所需的作业、安排和反馈。启用前确认这些服务适合保存自己的学业信息，并遵守学校账号的使用要求。公开模板只包含通用代码和虚构示例。每名同学自己填写授权，不用交给分享模板的人。
+GitHub 私有仓库保存加密快照。开启发布后，TickTick 会保存课程、作业记录（可能含成绩）、校历、反馈和学习安排。Cloudflare 规划器读取这些清单，用 Workers AI 处理排程所需的信息。求助时只提供步骤名和错误码，别发账号、密钥、成绩截图或完整日志。
+
+要暂停全部自动运行，把 `SYNC_ENABLED` 和 `PLANNER_SYNC_ENABLED` 都改为 `false`，再[移除规划器的定时触发器](https://developers.cloudflare.com/workers/configuration/cron-triggers/#remove-a-cron-trigger)。如果还装了[可选补采器](../optional/cloudflare/README.md)，也要单独暂停它。
