@@ -63,8 +63,9 @@ node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('b
 | `GITHUB_TOKEN` | GitHub 为当前运行自动提供，只用于此私有仓库的状态读写 |
 | `SYNC_ENABLED` | Repository Variable，默认不启用；首次验证成功后设为 `true` |
 | `CALENDAR_READ_ENABLED` | 可选 Repository Variable。设为 `true` 后，实际采集时也尝试读取 Calendar。留空或设为 `false` 可关闭校历读取 |
+| `PLANNER_SYNC_ENABLED` | 可选 Repository Variable。[部署规划器](../setup/README.zh-CN.md)后设为 `true`，允许 **Student publish** 把学校记录发布到 TickTick。设为 `false` 会暂停发布，Cloudflare 定时排程需另行暂停 |
 
-不要把密码放入 Variables；Variables 不是 Secrets。工作流所需的仓库内容写权限仅用于加密状态，不代表允许修改 Jupiter 或 TickTick。
+密码、密钥和令牌请保存在 **Secrets**，不要放入 **Variables**。**Student read** 只读取 Jupiter。完整版另外使用本人的 `TICKTICK_TOKEN` 读写 TickTick，[规划器配置和授权步骤](../setup/README.zh-CN.md)列出了所需的额外 Secrets。
 
 ## 本地导出
 
@@ -92,6 +93,8 @@ node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('b
 
 ## 可选 Cloudflare
 
-每人独立部署。只将自己仓库所需的最小 GitHub 调度凭证放入 Cloudflare Secret：Actions 读写用于检查/触发原读取器，Contents 只读用于读取脱敏健康状态。权限用途可对照 [GitHub 工作流 API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) 和[内容读取 API](https://docs.github.com/en/rest/repos/contents#get-repository-content)。Cloudflare 不需要 Jupiter 密码、加密密钥、学生姓名或明文作业。不要授予所有仓库权限；不要将 Token 放到普通变量或分享截图中。
+以下步骤只适用于[可选补采器](../optional/cloudflare/README.md)。如果你要用 Workers AI 安排作业，请按[云端规划器指南](../setup/README.zh-CN.md)部署。规划器会读取 TickTick 的作业、校历和反馈，不需要下面的 GitHub 调度凭证。
+
+补采器只需要自己仓库的 GitHub 调度凭证。把它放入补采器的 Cloudflare Secret。Actions 读写用于检查和触发读取，Contents 只读用于读取脱敏健康状态。权限用途可对照 [GitHub 工作流 API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) 和[内容读取 API](https://docs.github.com/en/rest/repos/contents#get-repository-content)。补采器不需要 Jupiter 密码、加密密钥、学生姓名或明文作业。授权范围只选自己的目标仓库。不要将 Token 放到普通变量或分享截图中。
 
 模板不会代替你创建账号、批准权限、启用 Worker 或购买服务。初次部署可以完全不使用 Cloudflare。

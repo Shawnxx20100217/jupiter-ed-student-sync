@@ -48,9 +48,11 @@ npm run demo
 
 ## 4. 查看自己的作业明细
 
-这一步在自己的电脑上完成。在本地打开项目目录，使用 Node.js 24 执行 `npm ci` 和 `npm run build`。按[本地导出所需环境值](SECRETS.zh-CN.md#本地导出)填好与云端相同的配置。
+**导出前先确认保存位置。** 配置和导出的 JSON 都可能含有明文个人信息。请使用只有本人能访问、不会自动共享的目录。在 Windows 上，[Node.js 设置文件权限的能力有限](https://nodejs.org/docs/latest-v24.x/api/fs.html#fschmodpath-mode-callback)，请先在文件夹的“属性 → 安全”中核对访问权限。
 
-最少权限的方式是打开私有仓库的 **sync-state** 分支，下载 `state.enc.json` 的原始文件。把命令中的路径替换成实际下载路径后运行。
+从自己的私有仓库默认分支下载并解压代码，在含有 `package.json` 的目录打开终端，使用 Node.js 24 依次执行 `npm ci` 和 `npm run build`。
+
+第一次导出建议按[本地导出完整示例](SECRETS.zh-CN.md#本地导出)操作。示例最后已执行导出，成功后直接打开文件即可。若你已自行设置好所需环境变量，可从私有仓库的 **sync-state** 分支下载 `state.enc.json` 原始文件，替换下面的路径后运行。
 
 ```sh
 npm run export -- --encrypted-file "/path/to/state.enc.json" --output .private/export.json
